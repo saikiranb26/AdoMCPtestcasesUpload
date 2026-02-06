@@ -1,3 +1,4 @@
+
 # GitHub Copilot Best Practices (VS Code)
 
 ## 🎯 Purpose
@@ -94,3 +95,7 @@ Successful output: `OK: Connected to org '...' project '...'`.
 | Network errors | Proxy / firewall | Set `HTTPS_PROXY` / `HTTP_PROXY` env vars |
 
 Further workflow details for test case generation and upload: `docs/workflow-testcases.md`.
+
+# AdoMCPtestcasesUpload
+Generation of testcases from workitem, reviewing and uploading the testcases to specific suite id by using ADO MCP
+
