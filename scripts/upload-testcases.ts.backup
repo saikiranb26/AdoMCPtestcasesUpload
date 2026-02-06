@@ -1,0 +1,519 @@
+﻿import * as dotenv from 'dotenv';
+import * as azdev from 'azure-devops-node-api';
+import * as fs from 'fs';
+import * as path from 'path';
+
+dotenv.config();
+
+interface TestCaseStep {
+  action: string;
+  expected: string;
+}
+
+interface TestCaseData {
+  title: string;
+  steps: TestCaseStep[];
+  priority: 'High' | 'Medium' | 'Low';
+  tags?: string;
+  automationCandidate?: boolean;
+  acRef?: string;
+  preConditions?: string;
+  notes?: string;
+}
+
+interface UploadConfig {
+  storyId: string;
+  testPlanId: number;
+  suiteId: number;
+  suiteName: string;
+}
+
+interface TestCaseUploadResult {
+  tempId: string;
+  azureDevOpsId: number | null;
+  title: string;
+  success: boolean;
+  error?: string;
+}
+
+interface UploadSummary {
+  totalTestCases: number;
+  successfulUploads: number;
+  failedUploads: number;
+  results: TestCaseUploadResult[];
+  suiteInfo: {
+    testPlanId: number;
+    suiteId: number;
+    suiteName: string;
+  };
+}
+
+function getEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value;
+}
+
+function mapPriority(priority: string): number {
+  switch (priority?.toLowerCase()) {
+    case 'high': return 1;
+    case 'medium': return 2;
+    case 'low': return 3;
+    default: return 2;
+  }
+}
+
+function formatTestSteps(steps: TestCaseStep[]): string {
+  // Format steps as Azure DevOps TCM XML
+  let xml = '<steps id="0" last="' + steps.length + '">';
+  steps.forEach((step, index) => {
+    const stepNum = index + 1;
+    xml += `<step id="${stepNum}" type="ActionStep">`;
+    xml += `<parameterizedString isformatted="true">${escapeXml(step.action)}</parameterizedString>`;
+    xml += `<parameterizedString isformatted="true">${escapeXml(step.expected)}</parameterizedString>`;
+    xml += `<description/>`;
+    xml += `</step>`;
+  });
+  xml += '</steps>';
+  return xml;
+}
+
+function escapeXml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatTestDescription(testCase: TestCaseData): string {
+  let description = '';
+  
+  if (testCase.preConditions) {
+    description += `<strong>Pre-conditions:</strong><br/>${testCase.preConditions}<br/><br/>`;
+  }
+  
+  if (testCase.acRef) {
+    description += `<strong>Acceptance Criteria:</strong> ${testCase.acRef}<br/><br/>`;
+  }
+  
+  if (testCase.notes) {
+    description += `<strong>Notes:</strong><br/>${testCase.notes}`;
+  }
+  
+  return description;
+}
+
+async function parseExcelTestCases(excelFilePath: string): Promise<TestCaseData[]> {
+  // For now, we'll implement a JSON-based approach
+  // Later this can be enhanced to read actual Excel files
+  const jsonFilePath = excelFilePath.replace('.xlsx', '.json');
+  
+  if (!fs.existsSync(jsonFilePath)) {
+    throw new Error(`JSON file not found: ${jsonFilePath}. Please ensure the JSON test case file exists.`);
+  }
+  
+  const jsonContent = fs.readFileSync(jsonFilePath, 'utf8');
+  const testSuite = JSON.parse(jsonContent);
+  
+  const testCases: TestCaseData[] = testSuite.testCases.map((tc: any) => ({
+    title: tc.title,
+    steps: tc.steps.map((step: string, index: number) => ({
+      action: step,
+      expected: index === tc.steps.length - 1 ? tc.expectedResult : "Step should complete successfully"
+    })),
+    priority: tc.priority || 'Medium',
+    tags: tc.category || '',
+    automationCandidate: tc.type === 'Automated' || false,
+    acRef: tc.mapsToAC || '',
+    preConditions: tc.preconditions || '',
+    notes: `Type: ${tc.type || 'Functional'}, Category: ${tc.category || 'General'}`
+  }));
+  
+  return testCases;
+}
+
+async function createTestCaseInAzureDevOps(
+  testCase: TestCaseData, 
+  storyId: string,
+  connection: azdev.WebApi
+): Promise<number | null> {
+  try {
+    const witApi = await connection.getWorkItemTrackingApi();
+    const project = getEnv('AZDO_PROJECT');
+
+    // Prepare test case fields - using the same approach as working scripts
+    const testCaseFields: { [key: string]: any } = {
+      'System.WorkItemType': 'Test Case',
+      'System.Title': testCase.title,
+      'Microsoft.VSTS.TCM.Steps': formatTestSteps(testCase.steps),
+      'Microsoft.VSTS.Common.Priority': mapPriority(testCase.priority),
+      'System.Description': formatTestDescription(testCase)
+    };
+
+    if (testCase.tags) {
+      testCaseFields['System.Tags'] = testCase.tags;
+    }
+
+    if (testCase.automationCandidate !== undefined) {
+      testCaseFields['Microsoft.VSTS.TCM.AutomationStatus'] = testCase.automationCandidate ? 'Planned' : 'Not Automated';
+    }
+
+    // Create operations using the same pattern as working scripts
+    const operations = Object.entries(testCaseFields).map(([field, value]) => ({
+      op: 'add',
+      path: `/fields/${field}`,
+      value: value
+    }));
+
+    // Create the test case
+    const workItem = await witApi.createWorkItem(undefined, operations, project, 'Test Case');
+    
+    if (workItem && workItem.id) {
+      console.log(` Created test case: "${testCase.title}" (ADO ID: ${workItem.id})`);
+      
+      // Link to user story
+      await linkTestCaseToStory(workItem.id, parseInt(storyId), witApi);
+      
+      return workItem.id;
+    }
+
+    return null;
+  } catch (error: any) {
+    console.error(` Failed to create test case "${testCase.title}":`, error.message);
+    throw error;
+  }
+}
+
+async function linkTestCaseToStory(testCaseId: number, storyId: number, witApi: any): Promise<void> {
+  try {
+    const linkOperations = [{
+      op: 'add',
+      path: '/relations/-',
+      value: {
+        rel: 'Microsoft.VSTS.Common.TestedBy-Reverse',
+        url: `https://dev.azure.com/${getEnv('AZDO_ORG')}/${getEnv('AZDO_PROJECT')}/_apis/wit/workItems/${storyId}`,
+        attributes: {
+          comment: 'Linked during automated test case upload'
+        }
+      }
+    }];
+
+    await witApi.updateWorkItem(undefined, linkOperations, testCaseId);
+    console.log(` Linked test case ${testCaseId} to user story ${storyId}`);
+  } catch (error: any) {
+    console.warn(` Failed to link test case ${testCaseId} to story ${storyId}:`, error.message);
+  }
+}
+
+async function addTestCasesToSuite(
+  testCaseIds: number[], 
+  config: UploadConfig,
+  connection: azdev.WebApi
+): Promise<void> {
+  try {
+    const testApi = await connection.getTestApi();
+    const project = getEnv('AZDO_PROJECT');
+
+    console.log(` Adding ${testCaseIds.length} test cases to suite ${config.suiteId}...`);
+
+    for (const testCaseId of testCaseIds) {
+      try {
+        await testApi.addTestCasesToSuite(
+          project,
+          config.testPlanId,
+          config.suiteId,
+          testCaseId.toString()
+        );
+        console.log(` Added test case ${testCaseId} to suite`);
+      } catch (error: any) {
+        console.warn(` Failed to add test case ${testCaseId} to suite:`, error.message);
+      }
+    }
+  } catch (error: any) {
+    console.error(' Failed to add test cases to suite:', error.message);
+    throw error;
+  }
+}
+
+async function uploadTestCases(
+  testCases: TestCaseData[], 
+  config: UploadConfig
+): Promise<UploadSummary> {
+  const org = getEnv('AZDO_ORG');
+  const pat = getEnv('AZDO_PAT');
+
+  console.log(' Authenticating with Azure DevOps...');
+  const authHandler = azdev.getPersonalAccessTokenHandler(pat);
+  const connection = new azdev.WebApi(`https://dev.azure.com/${org}`, authHandler);
+
+  const results: TestCaseUploadResult[] = [];
+  const successfulIds: number[] = [];
+
+  console.log(` Starting upload of ${testCases.length} test cases...`);
+  console.log(`Target: Test Plan ${config.testPlanId}, Suite ${config.suiteId} ("${config.suiteName}")`);
+  console.log('');
+
+  for (let i = 0; i < testCases.length; i++) {
+    const testCase = testCases[i];
+    const tempId = `TC-${(i + 1).toString().padStart(3, '0')}`;
+    
+    try {
+      console.log(`[${i + 1}/${testCases.length}] Processing: "${testCase.title}"`);
+      
+      const azureDevOpsId = await createTestCaseInAzureDevOps(testCase, config.storyId, connection);
+      
+      if (azureDevOpsId) {
+        successfulIds.push(azureDevOpsId);
+        results.push({
+          tempId,
+          azureDevOpsId,
+          title: testCase.title,
+          success: true
+        });
+      } else {
+        results.push({
+          tempId,
+          azureDevOpsId: null,
+          title: testCase.title,
+          success: false,
+          error: 'Failed to create test case'
+        });
+      }
+      
+      // Small delay to avoid rate limiting
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+    } catch (error: any) {
+      results.push({
+        tempId,
+        azureDevOpsId: null,
+        title: testCase.title,
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  // Add successful test cases to the suite
+  if (successfulIds.length > 0) {
+    console.log('');
+    console.log(' Adding test cases to test suite...');
+    try {
+      await addTestCasesToSuite(successfulIds, config, connection);
+    } catch (error: any) {
+      console.warn(' Some test cases may not have been added to the suite:', error.message);
+    }
+  }
+
+  const summary: UploadSummary = {
+    totalTestCases: testCases.length,
+    successfulUploads: results.filter(r => r.success).length,
+    failedUploads: results.filter(r => !r.success).length,
+    results,
+    suiteInfo: {
+      testPlanId: config.testPlanId,
+      suiteId: config.suiteId,
+      suiteName: config.suiteName
+    }
+  };
+
+  return summary;
+}
+
+function loadUploadConfig(storyId: string): UploadConfig {
+  const configPath = path.join(__dirname, '..', 'config', 'testcase-upload-config.json');
+  
+  if (!fs.existsSync(configPath)) {
+    throw new Error(`Configuration file not found: ${configPath}`);
+  }
+  
+  const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  const storyConfig = config.storyConfigs[storyId];
+  
+  if (!storyConfig) {
+    throw new Error(`No configuration found for story ${storyId}. Please run: npm run prepare:upload ${storyId}`);
+  }
+  
+  if (!storyConfig.suiteId) {
+    throw new Error(`Suite ID not configured for story ${storyId}. Please provide the suite ID.`);
+  }
+  
+  return {
+    storyId,
+    testPlanId: storyConfig.testPlanId || config.defaultSettings.defaultTestPlanId,
+    suiteId: storyConfig.suiteId,
+    suiteName: storyConfig.suiteName
+  };
+}
+
+function findLatestTestCaseFile(storyId: string): string {
+  const generatedDir = path.join(__dirname, '..', 'generated-testcases');
+  
+  if (!fs.existsSync(generatedDir)) {
+    throw new Error(`Generated test cases directory not found: ${generatedDir}`);
+  }
+  
+  const files = fs.readdirSync(generatedDir)
+    .filter(file => file.includes(`testcases_${storyId}_`) && file.endsWith('.json'))
+    .sort()
+    .reverse();
+  
+  if (files.length === 0) {
+    throw new Error(`No test case files found for story ${storyId}. Please run: npm run auto:testcases ${storyId} -- --auto`);
+  }
+  
+  return path.join(generatedDir, files[0]);
+}
+
+function printUploadSummary(summary: UploadSummary): void {
+  console.log('');
+  console.log('=' .repeat(80));
+  console.log(' UPLOAD COMPLETE - SUMMARY REPORT');
+  console.log('=' .repeat(80));
+  console.log('');
+  console.log(` Upload Statistics:`);
+  console.log(`   Total Test Cases: ${summary.totalTestCases}`);
+  console.log(`   Successful: ${summary.successfulUploads} `);
+  console.log(`   Failed: ${summary.failedUploads} `);
+  console.log(`   Success Rate: ${Math.round((summary.successfulUploads / summary.totalTestCases) * 100)}%`);
+  console.log('');
+  console.log(` Target Location:`);
+  console.log(`   Test Plan ID: ${summary.suiteInfo.testPlanId}`);
+  console.log(`   Suite ID: ${summary.suiteInfo.suiteId}`);
+  console.log(`   Suite Name: "${summary.suiteInfo.suiteName}"`);
+  console.log('');
+  
+  if (summary.successfulUploads > 0) {
+    console.log(' Successfully Uploaded Test Cases:');
+    summary.results
+      .filter(r => r.success)
+      .forEach(result => {
+        console.log(`   ${result.tempId}: "${result.title}"  ADO ID: ${result.azureDevOpsId}`);
+      });
+    console.log('');
+  }
+  
+  if (summary.failedUploads > 0) {
+    console.log(' Failed Uploads:');
+    summary.results
+      .filter(r => !r.success)
+      .forEach(result => {
+        console.log(`   ${result.tempId}: "${result.title}" - ${result.error}`);
+      });
+    console.log('');
+  }
+  
+  console.log(' Next Steps:');
+  console.log(`   1. Visit: https://dev.azure.com/${getEnv('AZDO_ORG')}/${getEnv('AZDO_PROJECT')}/_testPlans`);
+  console.log(`   2. Open Test Plan ${summary.suiteInfo.testPlanId}`);
+  console.log(`   3. Navigate to suite "${summary.suiteInfo.suiteName}"`);
+  console.log(`   4. Verify all ${summary.successfulUploads} test cases are present`);
+  console.log(`   5. Review test case details and make any final adjustments`);
+  console.log('');
+  console.log(' Automated upload completed! No more manual copy-paste needed!');
+  console.log('=' .repeat(80));
+}
+
+async function main(): Promise<void> {
+  try {
+    const args = process.argv.slice(2);
+    
+    if (args.length < 2) {
+      console.log('');
+      console.log(' Azure DevOps Test Case Upload Tool');
+      console.log('');
+      console.log('Usage:');
+      console.log('  npm run upload:testcases <story-id> <suite-id>');
+      console.log('');
+      console.log('Examples:');
+      console.log('  npm run upload:testcases 178371 186125');
+      console.log('  npm run upload:testcases 154746 12345');
+      console.log('');
+      console.log('Prerequisites:');
+      console.log('  1. Test cases must be generated first: npm run auto:testcases <story-id> -- --auto');
+      console.log('  2. Review the generated Excel file if needed');
+      console.log('  3. Provide the Azure DevOps Suite ID where test cases should be uploaded');
+      console.log('');
+      process.exit(1);
+    }
+    
+    const storyId = args[0];
+    const suiteId = parseInt(args[1]);
+    
+    if (isNaN(suiteId)) {
+      console.error(' Suite ID must be a number');
+      process.exit(1);
+    }
+    
+    console.log(' Starting automated Azure DevOps test case upload...');
+    console.log(` Story ID: ${storyId}`);
+    console.log(` Target Suite ID: ${suiteId}`);
+    console.log('');
+    
+    // Load configuration
+    console.log(' Loading upload configuration...');
+    let config: UploadConfig;
+    try {
+      config = loadUploadConfig(storyId);
+      config.suiteId = suiteId; // Override with provided suite ID
+    } catch (error: any) {
+      console.error(' Configuration error:', error.message);
+      process.exit(1);
+    }
+    
+    // Find the latest test case file
+    console.log(' Finding latest test case file...');
+    let testCaseFile: string;
+    try {
+      testCaseFile = findLatestTestCaseFile(storyId);
+      console.log(` Using file: ${path.basename(testCaseFile)}`);
+    } catch (error: any) {
+      console.error(' File error:', error.message);
+      process.exit(1);
+    }
+    
+    // Parse test cases
+    console.log(' Parsing test cases...');
+    let testCases: TestCaseData[];
+    try {
+      testCases = await parseExcelTestCases(testCaseFile);
+      console.log(` Found ${testCases.length} test cases to upload`);
+    } catch (error: any) {
+      console.error(' Parse error:', error.message);
+      process.exit(1);
+    }
+    
+    // Upload test cases
+    console.log('');
+    console.log(' Starting upload to Azure DevOps...');
+    const summary = await uploadTestCases(testCases, config);
+    
+    // Print summary
+    printUploadSummary(summary);
+    
+    // Exit with appropriate code
+    if (summary.failedUploads > 0) {
+      process.exit(1);
+    }
+    
+  } catch (error: any) {
+    console.error('');
+    console.error(' Unexpected error:', error.message);
+    console.error('');
+    console.error('Please check:');
+    console.error('  1. Azure DevOps environment variables are configured');
+    console.error('  2. PAT token has correct permissions');
+    console.error('  3. Story ID and Suite ID are valid');
+    console.error('  4. Test case files exist in generated-testcases/ folder');
+    console.error('');
+    process.exit(1);
+  }
+}
+
+if (require.main === module) {
+  main();
+}

@@ -1,0 +1,40 @@
+[
+    {
+        "path": "/fields/System.Title",
+        "op": "add",
+        "value": "190619 TC001: Verify User Creation in TDL Edinburgh Environment"
+    },
+    {
+        "path": "/fields/System.Description",
+        "op": "add",
+        "value": "Test case for Story 190619 - Verify that new users can be created successfully in TDL Edinburgh environment without deploy/config errors"
+    },
+    {
+        "path": "/fields/Microsoft.VSTS.TCM.Steps",
+        "op": "add",
+        "value": "<steps id=\"0\" last=\"5\"><step id=\"1\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Navigate to the TDL Edinburgh environment user management interface</parameterizedString><parameterizedString isformatted=\"true\">User management interface loads successfully and is accessible</parameterizedString><description/></step><step id=\"2\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Click on Create New User button or option</parameterizedString><parameterizedString isformatted=\"true\">New user creation form is displayed without any errors</parameterizedString><description/></step><step id=\"3\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Fill in required user details (username, email, role, etc.)</parameterizedString><parameterizedString isformatted=\"true\">Form fields accept the input without validation errors</parameterizedString><description/></step><step id=\"4\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Submit the user creation request</parameterizedString><parameterizedString isformatted=\"true\">User is created successfully without any deploy/config errors and confirmation message is displayed</parameterizedString><description/></step><step id=\"5\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Verify the new user appears in the user list</parameterizedString><parameterizedString isformatted=\"true\">New user is visible in the user management list with correct details</parameterizedString><description/></step></steps>"
+    },
+    {
+        "path": "/fields/Microsoft.VSTS.Common.Priority",
+        "op": "add",
+        "value": 1
+    },
+    {
+        "path": "/fields/System.AreaPath",
+        "op": "add",
+        "value": "Cadency\\Match"
+    },
+    {
+        "path": "/fields/System.IterationPath",
+        "op": "add",
+        "value": "Cadency\\Sprint 91"
+    },
+    {
+        "path": "/relations/-",
+        "op": "add",
+        "value": {
+            "rel": "Microsoft.VSTS.Common.TestedBy-Reverse",
+            "url": "https://dev.azure.com/trintech-coe/Cadency/_apis/wit/workItems/190619"
+        }
+    }
+]

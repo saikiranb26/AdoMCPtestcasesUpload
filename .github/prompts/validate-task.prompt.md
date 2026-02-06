@@ -1,7 +1,7 @@
 ---
 mode: "agent"
 description: "Validate a completed task against acceptance criteria, tests, and project standards"
-tools: ["codebase", "terminal"]
+tools: ['codebase', 'runCommands']
 ---
 # Role
 You are a QA engineer and agile verifier.  

@@ -1,0 +1,40 @@
+﻿[
+    {
+        "path":  "/fields/System.Title",
+        "op":  "add",
+        "value":  "189675 TC006: Verify Integration and API Functionality"
+    },
+    {
+        "path":  "/fields/System.Description",
+        "op":  "add",
+        "value":  "Test case for Story 189675 - Comprehensive testing coverage"
+    },
+    {
+        "path":  "/fields/Microsoft.VSTS.TCM.Steps",
+        "op":  "add",
+        "value":  "\u003csteps id=\"0\" last=\"4\"\u003e\u003cstep id=\"1\" type=\"ActionStep\"\u003e\u003cparameterizedString isformatted=\"true\"\u003eTest integration points with external systems and services\u003c/parameterizedString\u003e\u003cparameterizedString isformatted=\"true\"\u003eIntegration endpoints are accessible and responding\u003c/parameterizedString\u003e\u003cdescription/\u003e\u003c/step\u003e\u003cstep id=\"2\" type=\"ActionStep\"\u003e\u003cparameterizedString isformatted=\"true\"\u003eVerify data exchange and synchronization between systems\u003c/parameterizedString\u003e\u003cparameterizedString isformatted=\"true\"\u003eData flows correctly between integrated systems\u003c/parameterizedString\u003e\u003cdescription/\u003e\u003c/step\u003e\u003cstep id=\"3\" type=\"ActionStep\"\u003e\u003cparameterizedString isformatted=\"true\"\u003eTest API calls, responses, and error handling\u003c/parameterizedString\u003e\u003cparameterizedString isformatted=\"true\"\u003eAPIs return correct responses and handle errors appropriately\u003c/parameterizedString\u003e\u003cdescription/\u003e\u003c/step\u003e\u003cstep id=\"4\" type=\"ActionStep\"\u003e\u003cparameterizedString isformatted=\"true\"\u003eValidate end-to-end data flow and business process completion\u003c/parameterizedString\u003e\u003cparameterizedString isformatted=\"true\"\u003eComplete business processes work correctly across all systems\u003c/parameterizedString\u003e\u003cdescription/\u003e\u003c/step\u003e\u003c/steps\u003e"
+    },
+    {
+        "path":  "/fields/Microsoft.VSTS.Common.Priority",
+        "op":  "add",
+        "value":  2
+    },
+    {
+        "path":  "/fields/System.AreaPath",
+        "op":  "add",
+        "value":  "Cadency\\Close and Compliance"
+    },
+    {
+        "path":  "/fields/System.IterationPath",
+        "op":  "add",
+        "value":  "Cadency\\Sprint 91"
+    },
+    {
+        "path":  "/relations/-",
+        "op":  "add",
+        "value":  {
+                      "url":  "https://dev.azure.com/trintech-coe/Cadency/_apis/wit/workItems/189675",
+                      "rel":  "Microsoft.VSTS.Common.TestedBy-Reverse"
+                  }
+    }
+]

@@ -1,0 +1,40 @@
+[
+    {
+        "path": "/fields/System.Title",
+        "op": "add",
+        "value": "190619 TC002: Verify TDL Environment Configuration for User Management"
+    },
+    {
+        "path": "/fields/System.Description",
+        "op": "add",
+        "value": "Test case for Story 190619 - Verify that TDL Edinburgh environment is properly configured with only Close and Trecs modules"
+    },
+    {
+        "path": "/fields/Microsoft.VSTS.TCM.Steps",
+        "op": "add",
+        "value": "<steps id=\"0\" last=\"5\"><step id=\"1\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Log into TDL Edinburgh environment as administrator</parameterizedString><parameterizedString isformatted=\"true\">Successfully logged in with admin privileges without config errors</parameterizedString><description/></step><step id=\"2\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Verify that Close module is properly configured and available</parameterizedString><parameterizedString isformatted=\"true\">Close module is active and properly configured for new users</parameterizedString><description/></step><step id=\"3\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Verify that Trecs (Match) module is properly configured and available</parameterizedString><parameterizedString isformatted=\"true\">Trecs (Match) module is active and properly configured for new users</parameterizedString><description/></step><step id=\"4\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Confirm that Certification module is not present as per TDL specs</parameterizedString><parameterizedString isformatted=\"true\">Certification module is not available in the environment as expected</parameterizedString><description/></step><step id=\"5\" type=\"ActionStep\"><parameterizedString isformatted=\"true\">Check system logs for any deploy/configuration errors</parameterizedString><parameterizedString isformatted=\"true\">No deployment or configuration errors present in system logs</parameterizedString><description/></step></steps>"
+    },
+    {
+        "path": "/fields/Microsoft.VSTS.Common.Priority",
+        "op": "add",
+        "value": 1
+    },
+    {
+        "path": "/fields/System.AreaPath",
+        "op": "add",
+        "value": "Cadency\\Match"
+    },
+    {
+        "path": "/fields/System.IterationPath",
+        "op": "add",
+        "value": "Cadency\\Sprint 91"
+    },
+    {
+        "path": "/relations/-",
+        "op": "add",
+        "value": {
+            "rel": "Microsoft.VSTS.Common.TestedBy-Reverse",
+            "url": "https://dev.azure.com/trintech-coe/Cadency/_apis/wit/workItems/190619"
+        }
+    }
+]

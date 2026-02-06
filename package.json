@@ -1,0 +1,36 @@
+{
+  "scripts": {
+    "health:ado": "ts-node scripts/ado-healthcheck.ts",
+    "pull:ac": "ts-node scripts/pull-acceptance-criteria.ts --id",
+    "fetch:story": "ts-node scripts/fetch-user-story.ts",
+    "generate:testcases": "ts-node scripts/generate-testcases.ts",
+    "auto:testcases": "ts-node scripts/auto-generate-testcases-clean.ts",
+    "test:excel": "node scripts/test-excel-generation.js",
+    "prepare:upload": "ts-node scripts/prepare-upload.ts prepare",
+    "config:update": "ts-node scripts/prepare-upload.ts config",
+    "upload:guide": "ts-node scripts/prepare-upload.ts prepare",
+    "full:workflow": "ts-node scripts/complete-workflow.ts",
+    "validate:task": "ts-node scripts/validate-task.ts",
+    "upload:testcases": "ts-node scripts/upload-testcases.ts",
+    "workflow:complete": "ts-node scripts/complete-workflow-with-upload.ts",
+    "mcp:workflow": "ts-node scripts/mcp-testcase-flow.ts"
+    ,
+    "mcp:health": "ts-node scripts/mcp-healthcheck.ts"
+  },
+  "devDependencies": {
+    "@azure-devops/mcp": "^2.2.2",
+    "@playwright/test": "^1.55.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3"
+  },
+  "dependencies": {
+    "@types/node-fetch": "^2.6.13",
+    "azure-devops-node-api": "^13.0.0",
+    "dotenv": "^16.4.5",
+    "glob": "^10.3.10",
+    "node-fetch": "^3.3.2",
+    "p-limit": "^4.0.0",
+    "turndown": "^7.2.0",
+    "xlsx": "^0.18.5"
+  }
+}

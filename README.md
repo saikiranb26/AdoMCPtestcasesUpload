@@ -61,3 +61,36 @@ The intent is for every team to:
 - Submit improvements to this best-practices repo via pull requests  
 - Share new prompt patterns or doc structures so others can adopt them  
 - Keep discussions open: treat this as a **living guide** that evolves with Copilot  
+
+---
+
+## 🔌 Azure DevOps MCP Server Integration
+This workspace includes an MCP server configuration for Azure DevOps in `.vscode/mcp.json`. It enables Copilot Chat to perform Azure DevOps operations (e.g., creating test cases) once environment variables and a Personal Access Token (PAT) are provided.
+
+### Environment Variables
+Define these in a local `.env` (never commit secrets). See `.env.example`:
+```
+AZDO_ORG=yourOrgName
+AZDO_PROJECT=YourProject
+AZDO_PAT=pat_token_here
+AZDO_PLAN_ID=1234
+AZDO_SUITE_ID=5678
+```
+
+### Health Check
+Install dependencies then run:
+```powershell
+npm install
+npm run health:ado
+```
+Successful output: `OK: Connected to org '...' project '...'`.
+
+### Common Startup Issues
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| `command not found` | Node not installed | Install Node.js >= 18 |
+| 401 Unauthorized | PAT invalid or expired | Recreate PAT with required scopes (Work Items, Test Plan) |
+| Project not found | Wrong name / case | Verify project name in Azure DevOps UI |
+| Network errors | Proxy / firewall | Set `HTTPS_PROXY` / `HTTP_PROXY` env vars |
+
+Further workflow details for test case generation and upload: `docs/workflow-testcases.md`.

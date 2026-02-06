@@ -1,0 +1,110 @@
+[
+  {
+    "title": "Block access to URLs for users with no permission - legacy pages - Core Functionality Validation",
+    "description": "Validate the core security functionality for: Block access to URLs for users with no permission - legacy pages",
+    "priority": "High",
+    "steps": [
+      {
+        "action": "Navigate to the application login page",
+        "expected": "Login page loads successfully"
+      },
+      {
+        "action": "Enter valid credentials and authenticate",
+        "expected": "User is successfully logged in and session is established"
+      },
+      {
+        "action": "Use browser developer tools to inspect HTTP headers and cookies",
+        "expected": "Session cookies are visible in the browser storage"
+      },
+      {
+        "action": "Verify that session cookies have the Secure flag set",
+        "expected": "All session cookies display \"Secure: true\" in developer tools"
+      },
+      {
+        "action": "Attempt to access the application over HTTP (non-secure)",
+        "expected": "Session cookies are not transmitted over HTTP connections"
+      }
+    ]
+  },
+  {
+    "title": "Block access to URLs for users with no permission - legacy pages - Security Implementation Testing",
+    "description": "Comprehensive security validation for: Block access to URLs for users with no permission - legacy pages",
+    "priority": "High",
+    "steps": [
+      {
+        "action": "Establish HTTPS connection to the application",
+        "expected": "Secure HTTPS connection is established successfully"
+      },
+      {
+        "action": "Login and inspect all cookies set during authentication",
+        "expected": "Multiple cookies are set including session identifiers"
+      },
+      {
+        "action": "Verify each cookie has appropriate security flags (Secure, HttpOnly, SameSite)",
+        "expected": "All session-related cookies have Secure flag enabled"
+      },
+      {
+        "action": "Test cookie behavior in mixed content scenarios (HTTPS page with HTTP resources)",
+        "expected": "Secure cookies are not exposed to non-secure contexts"
+      },
+      {
+        "action": "Validate cookie transmission only occurs over encrypted connections",
+        "expected": "Cookies with Secure flag are only sent via HTTPS"
+      }
+    ]
+  },
+  {
+    "title": "Block access to URLs for users with no permission - legacy pages - Edge Case and Browser Compatibility",
+    "description": "Edge case testing and cross-browser validation for: Block access to URLs for users with no permission - legacy pages",
+    "priority": "Medium",
+    "steps": [
+      {
+        "action": "Test cookie behavior across different browsers (Chrome, Firefox, Safari, Edge)",
+        "expected": "Secure flag is consistently respected across all browsers"
+      },
+      {
+        "action": "Test application behavior when HTTP connections are attempted",
+        "expected": "Application redirects HTTP to HTTPS or blocks insecure access"
+      },
+      {
+        "action": "Verify cookie behavior during session timeout scenarios",
+        "expected": "Expired secure cookies are properly cleared from browser storage"
+      },
+      {
+        "action": "Test cookie security in iframe and embedded content scenarios",
+        "expected": "Secure cookies maintain protection even in embedded contexts"
+      },
+      {
+        "action": "Validate cookie behavior during page refresh and navigation",
+        "expected": "Secure cookies persist correctly through normal application usage"
+      }
+    ]
+  },
+  {
+    "title": "Block access to URLs for users with no permission - legacy pages - Compliance and Regression Validation",
+    "description": "Regulatory compliance and regression testing for: Block access to URLs for users with no permission - legacy pages",
+    "priority": "High",
+    "steps": [
+      {
+        "action": "Document current cookie security implementation",
+        "expected": "All cookies are properly documented with security attributes"
+      },
+      {
+        "action": "Verify compliance with OWASP security guidelines for session management",
+        "expected": "Implementation meets OWASP Session Management standards"
+      },
+      {
+        "action": "Test integration with existing security monitoring tools",
+        "expected": "Security tools can properly validate cookie security implementation"
+      },
+      {
+        "action": "Perform regression testing on existing functionality after security updates",
+        "expected": "All existing features work normally with enhanced cookie security"
+      },
+      {
+        "action": "Validate that security fix does not impact user experience or performance",
+        "expected": "Application performance and usability remain optimal"
+      }
+    ]
+  }
+]

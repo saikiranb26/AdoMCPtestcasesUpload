@@ -1,0 +1,35 @@
+[
+    {
+        "op": "add",
+        "path": "/fields/System.Title",
+        "value": "190619 Verify User Creation in TDL Edinburgh Environment Works Successfully"
+    },
+    {
+        "op": "add",
+        "path": "/fields/System.AreaPath", 
+        "value": "Cadency\\Match"
+    },
+    {
+        "op": "add",
+        "path": "/fields/System.IterationPath",
+        "value": "Cadency\\Sprint 91"
+    },
+    {
+        "op": "add",
+        "path": "/fields/Microsoft.VSTS.Common.Priority",
+        "value": 1
+    },
+    {
+        "op": "add",
+        "path": "/fields/Microsoft.VSTS.TCM.Steps",
+        "value": "<steps><step id=\"1\"><parameterizedString isformatted=\"true\">Navigate to the TDL Edinburgh environment user management interface</parameterizedString><parameterizedString isformatted=\"true\">User management interface loads successfully and is accessible</parameterizedString></step><step id=\"2\"><parameterizedString isformatted=\"true\">Click on Create New User button or option</parameterizedString><parameterizedString isformatted=\"true\">New user creation form is displayed without any errors</parameterizedString></step><step id=\"3\"><parameterizedString isformatted=\"true\">Fill in required user details username email role etc</parameterizedString><parameterizedString isformatted=\"true\">Form fields accept the input without validation errors</parameterizedString></step><step id=\"4\"><parameterizedString isformatted=\"true\">Submit the user creation request</parameterizedString><parameterizedString isformatted=\"true\">User is created successfully without any deploy/config errors and confirmation message is displayed</parameterizedString></step><step id=\"5\"><parameterizedString isformatted=\"true\">Verify the new user appears in the user list</parameterizedString><parameterizedString isformatted=\"true\">New user is visible in the user management list with correct details</parameterizedString></step></steps>"
+    },
+    {
+        "op": "add",
+        "path": "/relations/-",
+        "value": {
+            "rel": "Microsoft.VSTS.Common.TestedBy-Reverse",
+            "url": "https://dev.azure.com/trintech-coe/Cadency/_apis/wit/workItems/190619"
+        }
+    }
+]

@@ -1,0 +1,22 @@
+﻿{
+  "azureDevOps": {
+    "organizationUrl": "https://dev.azure.com/trintech-coe",
+    "project": "Cadency",
+    "testPlanId": 178798,
+    "defaultSuiteId": 186125
+  },
+  "authentication": {
+    "personalAccessToken": ""
+  },
+  "fieldMappings": {
+    "Estimated manual testing time": 5,
+    "New Priority": "High",
+    "Automation_Status": "Planned",
+    "Master Regression Suite": true,
+    "Test Category": "No selection made"
+  },
+  "output": {
+    "directory": "./generated-testcases", 
+    "formats": ["json", "markdown", "excel"]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "validation": {
+    "taskId": "testcase-management-workflow",
+    "taskDescription": "Complete Test Case Management Solution - End-to-end automation from user story fetching to Azure DevOps upload preparation",
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "description": "Generate story-specific test cases with dynamic titles",
+        "expected": "Excel files contain actual story titles from Azure DevOps instead of generic/old titles",
+        "testCommands": ["npm run auto:testcases 154746 -- --auto", "npm run auto:testcases 182549 -- --auto"],
+        "verificationFiles": ["generated-testcases/TestCases_154746_*.xlsx", "generated-testcases/TestCases_182549_*.xlsx"]
+      },
+      {
+        "id": "AC2", 
+        "description": "Include dynamic assigned user information with email format",
+        "expected": "Excel shows actual assigned person with proper email format (e.g., 'Bolem Sai Kiran <bolem.sai.kiran@trintech.com>')",
+        "testCommands": ["npm run auto:testcases 154746 -- --auto"],
+        "verificationFiles": ["generated-testcases/TestCases_154746_*.xlsx"]
+      },
+      {
+        "id": "AC3",
+        "description": "Excel format matches Azure DevOps template structure",
+        "expected": "Multi-row format per test case with columns: Title, Step Action, Step Result, Assigned to, State, etc.",
+        "testCommands": ["npm run auto:testcases 154746 -- --auto"],
+        "verificationFiles": ["generated-testcases/TestCases_154746_*.xlsx"]
+      },
+      {
+        "id": "AC4",
+        "description": "Generate contextual test cases based on story content",
+        "expected": "Story 154746 generates dashboard-focused cases, Story 182549 generates UI removal cases",
+        "testCommands": ["npm run auto:testcases 154746 -- --auto", "npm run auto:testcases 182549 -- --auto"],
+        "verificationFiles": ["generated-testcases/testcases_154746_*.md", "generated-testcases/testcases_182549_*.md"]
+      },
+      {
+        "id": "AC5",
+        "description": "Provide upload preparation and Azure DevOps integration",
+        "expected": "Generate upload instructions with Test Plan URLs and step-by-step guidance",
+        "testCommands": ["npm run prepare:upload 154746"],
+        "verificationFiles": ["config/testcase-upload-config.json"]
+      },
+      {
+        "id": "AC6",
+        "description": "Complete end-to-end workflow automation",
+        "expected": "Single command generates test cases and prepares upload instructions",
+        "testCommands": ["npm run full:workflow 154746 --no-generate --test-plan-id=12345"],
+        "verificationFiles": ["scripts/complete-workflow.ts"]
+      }
+    ],
+    "relevantFiles": [
+      "scripts/auto-generate-testcases.ts",
+      "scripts/prepare-upload.ts", 
+      "scripts/complete-workflow.ts",
+      "config/testcase-upload-config.json",
+      "docs/complete-testcase-workflow.md",
+      "docs/workflow-quick-reference.md",
+      "docs/SOLUTION-COMPLETE.md"
+    ],
+    "testSuite": {
+      "command": "npm test",
+      "alternativeCommands": ["npm run test:excel", "npm run health:ado"]
+    },
+    "documentation": {
+      "required": [
+        "docs/complete-testcase-workflow.md",
+        "docs/workflow-quick-reference.md", 
+        "docs/SOLUTION-COMPLETE.md",
+        "config/testcase-upload-config.json"
+      ],
+      "updated": [
+        "docs/quick-start-testcase-generation.md",
+        "package.json"
+      ]
+    }
+  },
+  "environment": {
+    "nodeVersion": "22.21.1",
+    "organization": "trintech-coe",
+    "project": "Cadency",
+    "testStories": ["154746", "182549"],
+    "generatedFilesPath": "generated-testcases/",
+    "configPath": "config/"
+  }
+}

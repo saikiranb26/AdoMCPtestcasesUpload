@@ -1,0 +1,57 @@
+{
+  "defaultSettings": {
+    "organization": "trintech-coe",
+    "project": "Cadency",
+    "defaultTestPlanId": 12345,
+    "defaultSuiteId": 67890,
+    "createSuiteIfNotExists": true,
+    "suiteNamingPattern": "{storyId} - {storyTitle}",
+    "uploadMethod": "grid-paste"
+  },
+  "storyConfigs": {
+    "154746": {
+      "testPlanId": 12345,
+      "suiteId": null,
+      "suiteName": "154746 - Match Dashboard - Aged Transactions",
+      "sprintNumber": "Sprint 23",
+      "priority": "High"
+    },
+    "178371": {
+      "suiteName": "178371 - PEN TEST - Secure Flag Not Set On Session Cookies",
+      "sprintNumber": "Sprint 87",
+      "priority": "High",
+      "testPlanId": 178798,
+      "suiteId": 186125
+    },
+    "182549": {
+      "testPlanId": 12345,
+      "suiteId": null,
+      "suiteName": "182549 - Remove entity-level binder check box",
+      "sprintNumber": "Sprint 23",
+      "priority": "Medium"
+    },
+    "184374": {
+      "testPlanId": 176304,
+      "suiteId": 186849,
+      "suiteName": "184374 - Block access to URLs for users with no permission - legacy pages",
+      "sprintNumber": "Sprint 88",
+      "priority": "High"
+    }
+  },
+  "uploadInstructions": {
+    "steps": [
+      "1. Open Azure DevOps and navigate to Test Plans",
+      "2. Select the Test Plan ID from config",
+      "3. Find or create requirement-based suite for the story",
+      "4. Click See Options dropdown in the suite",
+      "5. Select Add test cases using grid",
+      "6. Paste test cases from Excel (starting row 2)",
+      "7. Click Save to upload all test cases"
+    ],
+    "copyInstructions": {
+      "excelRange": "Select from row 2 (first test case title) to last test case row",
+      "includeColumns": "Title, Step Action, Step Result columns only",
+      "pasteTarget": "First column of Azure DevOps grid"
+    }
+  }
+}
